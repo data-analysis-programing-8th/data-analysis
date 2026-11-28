@@ -276,3 +276,5 @@ pyrightconfig.json
 3.개방데이터/
 3.개방데이터_압축해제/
 /output/
+/data_analysis/output/
+/machine_learning/output/

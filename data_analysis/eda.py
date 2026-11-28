@@ -9,10 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
-if __package__:
-    from .config import DATA_PATH, GRAPH_PATH, SENSOR_COLUMNS, RANDOM_STATE
-else:
-    from config import DATA_PATH, GRAPH_PATH, SENSOR_COLUMNS, RANDOM_STATE
+from config import DATA_PATH, GRAPH_PATH, SENSOR_COLUMNS, RANDOM_STATE
 
 sns.set_theme(style='whitegrid')
 from matplotlib import font_manager

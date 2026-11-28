@@ -7,10 +7,12 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 
+from config import DATA_PATH, DATA_ANALYSIS_OUTPUT_DIR
+
 logger = logging.getLogger(__name__)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_INPUT_PATH = os.path.join(BASE_DIR, "..", "output", "battery_labels.csv")
+DEFAULT_INPUT_PATH = str(DATA_PATH)
+DEFAULT_OUTPUT_DIR = str(DATA_ANALYSIS_OUTPUT_DIR)
 
 SENSORS = {
     "meas_v": "전압 (V)",
@@ -214,13 +216,13 @@ def parse_args() -> argparse.Namespace:
         "--input_path",
         type=str,
         default=DEFAULT_INPUT_PATH,
-        help="preprocessing.py로 만든 csv 파일 경로를 지정합니다. (기본값: ../output/battery_labels.csv)",
+        help="preprocessing.py로 만든 csv 파일 경로를 지정합니다. (기본값: data_analysis/output/battery_labels.csv)",
     )
     arg_parser.add_argument(
         "--output_dir",
         type=str,
-        default=BASE_DIR,
-        help="히트맵 이미지를 저장할 폴더를 지정합니다. 폴더가 없으면 생성합니다. (기본값: data_analysis 폴더)",
+        default=DEFAULT_OUTPUT_DIR,
+        help="히트맵 이미지를 저장할 폴더를 지정합니다. 폴더가 없으면 생성합니다. (기본값: data_analysis/output)",
     )
     arg_parser.add_argument(
         "--ambient_rise",

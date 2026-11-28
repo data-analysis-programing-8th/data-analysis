@@ -25,7 +25,7 @@ from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import KFold
 from sklearn.pipeline import make_pipeline
 
-from config import FOCUS_SENSORS_BY_METHOD, GRAPH_PATH, RANDOM_STATE
+from config import FOCUS_SENSORS_BY_METHOD, MACHINE_LEARNING_OUTPUT_DIR, RANDOM_STATE
 from .precursor_ml import HORIZON, features
 
 
@@ -141,10 +141,10 @@ def main():
     args = parser.parse_args()
     plt.switch_backend("Agg" if args.no_show else "TkAgg")
     results = evaluate()
-    GRAPH_PATH.mkdir(parents=True, exist_ok=True)
-    results.to_csv(GRAPH_PATH / "위험구간_혼동행렬.csv", index=False, encoding="utf-8-sig")
+    MACHINE_LEARNING_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    results.to_csv(MACHINE_LEARNING_OUTPUT_DIR / "위험구간_혼동행렬.csv", index=False, encoding="utf-8-sig")
     fig = draw(results)
-    fig.savefig(GRAPH_PATH / "위험구간_혼동행렬.png", dpi=150, facecolor=fig.get_facecolor())
+    fig.savefig(MACHINE_LEARNING_OUTPUT_DIR / "위험구간_혼동행렬.png", dpi=150, facecolor=fig.get_facecolor())
     if not args.no_show:
         fig.canvas.manager.set_window_title("위험 구간 예측 · 모델별 혼동행렬")
         plt.show()

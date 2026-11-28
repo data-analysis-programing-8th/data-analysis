@@ -2,8 +2,11 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
-DATA_PATH = BASE_DIR / "output" / "battery_labels.csv"
-GRAPH_PATH = BASE_DIR / "output" / "graphs"
+DATA_ANALYSIS_OUTPUT_DIR = BASE_DIR / "data_analysis" / "output"
+MACHINE_LEARNING_OUTPUT_DIR = BASE_DIR / "machine_learning" / "output"
+
+DATA_PATH = DATA_ANALYSIS_OUTPUT_DIR / "battery_labels.csv"
+GRAPH_PATH = DATA_ANALYSIS_OUTPUT_DIR
 
 SENSOR_COLUMNS = [
     "meas_v",

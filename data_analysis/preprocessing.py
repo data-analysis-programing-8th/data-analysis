@@ -10,6 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from tqdm import tqdm
 from tqdm.contrib.logging import logging_redirect_tqdm
 
+from config import DATA_PATH
+
 logger = logging.getLogger(__name__)
 
 SPLITS = ("Training", "Validation")
@@ -169,8 +171,8 @@ def parse_args() -> argparse.Namespace:
     arg_parser.add_argument(
         "--output_path",
         type=str,
-        default="./output/battery_labels.csv",
-        help="출력 csv 파일 경로를 지정합니다. 상위 폴더가 없으면 생성합니다. (예: ./output/battery_labels.csv)",
+        default=str(DATA_PATH),
+        help="출력 csv 파일 경로를 지정합니다. 상위 폴더가 없으면 생성합니다. (기본값: data_analysis/output/battery_labels.csv)",
     )
     arg_parser.add_argument(
         "--workers",

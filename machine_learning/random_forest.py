@@ -4,8 +4,9 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, average_precision_score, log_loss
 from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold
 
+from config import DATA_PATH
+
 # 0. 설정 (값을 바꿀 때는 여기만 수정)
-DATA_PATH = "output/battery_labels.csv"
 
 T = 60                                     # 위험 구간: 5단계 진입 전 T초 (팀 기준 60초)
 WINDOWS = [10, 30, 60]                     # 윈도우 피처를 계산할 최근 구간 길이(초)

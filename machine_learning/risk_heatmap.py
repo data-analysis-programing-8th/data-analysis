@@ -13,7 +13,7 @@ from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from config import DATA_PATH, GRAPH_PATH, RANDOM_STATE
+from config import DATA_PATH, MACHINE_LEARNING_OUTPUT_DIR, RANDOM_STATE
 from .logistic_regression import HORIZON_SECONDS, SENSOR_COLUMNS, make_logistic_model
 
 
@@ -154,11 +154,11 @@ def main():
     plt.switch_backend("Agg" if args.no_show else "TkAgg")
     data, stage4_lead = load_samples()
     losses, alarms = evaluate(data, stage4_lead)
-    GRAPH_PATH.mkdir(parents=True, exist_ok=True)
-    losses.to_csv(GRAPH_PATH / "모델_학습검증_손실.csv", index=False, encoding="utf-8-sig")
-    alarms.to_csv(GRAPH_PATH / "모델_H별_경보성능.csv", index=False, encoding="utf-8-sig")
+    MACHINE_LEARNING_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    losses.to_csv(MACHINE_LEARNING_OUTPUT_DIR / "모델_학습검증_손실.csv", index=False, encoding="utf-8-sig")
+    alarms.to_csv(MACHINE_LEARNING_OUTPUT_DIR / "모델_H별_경보성능.csv", index=False, encoding="utf-8-sig")
     fig = draw(losses, alarms, data)
-    fig.savefig(GRAPH_PATH / "모델_평가_히트맵.png", dpi=160, facecolor="white")
+    fig.savefig(MACHINE_LEARNING_OUTPUT_DIR / "모델_평가_히트맵.png", dpi=160, facecolor="white")
     if not args.no_show:
         fig.canvas.manager.set_window_title("모델 평가 히트맵")
         plt.show()

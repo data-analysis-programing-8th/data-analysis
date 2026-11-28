@@ -12,8 +12,8 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.class_weight import compute_sample_weight
 
+from config import DATA_PATH
 
-DATA_PATH = "battery_labels.csv"
 HORIZON_SECONDS = 60            # 위험 구간 시간(초)
 WINDOW_SECONDS = [10, 30, 60]   # 센서 흐름을 계산할 최근 시간 구간(초)
 
