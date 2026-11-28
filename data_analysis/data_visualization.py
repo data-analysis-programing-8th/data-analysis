@@ -26,10 +26,6 @@ GROUP_LABELS = {
     "bat_class": "배터리 유형",
     "soc_status": "충전 상태",
 }
-DWELL_NOTE = (
-    "잔류 시간 = 현재 관측부터 다음 관측까지의 시간을 현재 단계에 배정한 합계 · split을 합쳐 실험별 계산\n"
-    "마지막 관측 이후는 미포함: 종료 단계의 시간은 하한값 · 미관측 단계는 잔류 시간 통계에서 제외"
-)
 
 
 def load_data(input_path: str) -> pd.DataFrame:
@@ -133,7 +129,6 @@ def save_plot(
     ax: plt.Axes,
     title: str,
     output_path: str,
-    note: str = "",
 ) -> plt.Figure:
     ax.set_xlabel("열폭주 레이블 (tr_stage)", fontsize=12)
     ax.grid(axis="y", color="#e5e5e5", linewidth=0.6)
@@ -141,9 +136,7 @@ def save_plot(
     ax.spines[["top", "right"]].set_visible(False)
     fig.suptitle(title, fontsize=16)
 
-    if note:
-        fig.text(0.5, 0.02, note, ha="center", fontsize=9, color="#555555")
-    fig.tight_layout(rect=(0, 0.12 if note else 0, 1, 0.94))
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(output_path, dpi=200)
     logger.info(f"그래프를 저장했습니다: {output_path}")
     return fig
@@ -177,7 +170,7 @@ def plot_stage_counts(
     ax.legend(frameon=False)
 
     title = (
-        f"{name} 실험의 레이블별 데이터 개수 (split별 누적)\n"
+        f"{name} 실험의 레이블별 데이터 개수\n"
         f"{len(data):,}행 · 실험 {data['exp_id'].nunique()}개"
     )
     return save_plot(fig, ax, title, output_path)
@@ -239,12 +232,9 @@ def plot_stage_dwell(
         f"{stage}단계\nn={count}"
         for stage, count in zip(STAGES, summary["experiment_count"])
     ]
-    title = (
-        f"{name} · 레이블별 잔류 시간 (이상치 제거 없음)\n"
-        "상자: 사분위수 / 선: 중앙값 / 점: 모든 실험"
-    )
+    title = f"{name} · 레이블별 잔류 시간"
     ax.set_xticks(STAGES, labels)
-    return save_plot(fig, ax, title, output_path, DWELL_NOTE)
+    return save_plot(fig, ax, title, output_path)
 
 
 def plot_stage_time_ratio(
@@ -266,7 +256,7 @@ def plot_stage_time_ratio(
     ax.set_ylim(0, 105)
 
     title = f"{name} 실험의 레이블별 누적 관측 시간과 비율"
-    return save_plot(fig, ax, title, output_path, DWELL_NOTE)
+    return save_plot(fig, ax, title, output_path)
 
 
 def save_heating_dwell_groups(
@@ -298,7 +288,7 @@ def save_heating_dwell_groups(
             suffix = "_".join(
                 f"{column}_{value}" for column, value in conditions.items()
             )
-            note = " · ".join(
+            group_label = " · ".join(
                 f"{GROUP_LABELS[column]} {value}"
                 for column, value in conditions.items()
             )
@@ -307,7 +297,7 @@ def save_heating_dwell_groups(
             output_path = os.path.join(
                 group_dir, f"heating_stage_dwell_{suffix}.png"
             )
-            name = f"가열 · {note}\n실험 {rows['exp_id'].nunique()}개"
+            name = f"가열 · {group_label}\n실험 {rows['exp_id'].nunique()}개"
             fig = plot_stage_dwell(times, summary, name, output_path)
             if not show:
                 plt.close(fig)

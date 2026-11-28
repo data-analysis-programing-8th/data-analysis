@@ -68,7 +68,7 @@ ALIGNS = {
 }
 NO_AMBIENT_ALIGN = "progress"
 CUT_NOTE = "주변·열화상 온도 급상승 이후 제외"
-CUT_XLABEL = "주변·열화상 온도가 먼저 급상승하면 그 시점을 100%로 봄"
+CUT_XLABEL = "분석 종료 시점 대비 상대 시간 (%)"
 END_STAGE = 4
 BASELINE_SECONDS = 60
 
@@ -125,7 +125,7 @@ def describe_axis(align: str, use_cut: bool) -> tuple[str, str]:
     if not use_cut:
         return axis["note"], axis["xlabel"]
 
-    return f"{axis['note']}, {CUT_NOTE}", f"{axis['xlabel']}, {CUT_XLABEL}"
+    return f"{axis['note']}, {CUT_NOTE}", CUT_XLABEL
 
 
 def add_time_axis(df: pd.DataFrame, align: str) -> pd.DataFrame:
@@ -162,7 +162,6 @@ def plot_sensors(
     df: pd.DataFrame,
     method: int,
     align: str,
-    note: str,
     xlabel: str,
     min_experiments: int,
     output_path: str,
@@ -211,7 +210,7 @@ def plot_sensors(
     legend_ax.axis("off")
     axes[-2, -1].tick_params(labelbottom=True)
 
-    fig.suptitle(f"{info['name']} 실험의 센서 데이터와 평균 ({note})", fontsize=18)
+    fig.suptitle(f"{info['name']} 실험의 센서 데이터와 평균", fontsize=18)
     fig.supxlabel(xlabel, fontsize=14)
     fig.tight_layout()
     fig.savefig(output_path, dpi=200)
@@ -293,7 +292,6 @@ def main() -> int:
                     data,
                     method,
                     align,
-                    note,
                     xlabel,
                     args.min_experiments,
                     output_path,

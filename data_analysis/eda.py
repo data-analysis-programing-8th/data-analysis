@@ -139,7 +139,7 @@ def missing_ratio(df: pd.DataFrame, output_dir: Path) -> None:
             ax.annotate(f'{value:.1f}%', (bar.get_x() + bar.get_width()/2, value),
                         ha='center', va='bottom', fontsize=8)
     axes[-1, 0].set_xticks(np.arange(len(ratio)), [sensor_label(c) for c in ratio.index], rotation=45, ha='right')
-    fig.suptitle('센서별 결측치 비율\n전체/조건별 관측 행 기준 · 히터 온도 포함 · 0은 결측으로 처리하지 않음 · 결측 원인은 별도 확인', fontsize=15)
+    fig.suptitle('센서별 결측치 비율', fontsize=15)
     fig.tight_layout()
     save_plot('missing_ratio.png', output_dir)
 
@@ -163,7 +163,7 @@ def correlation_analysis(df: pd.DataFrame, output_dir: Path) -> None:  #센서 �
     )
 
     ax.set_facecolor('#dddddd')
-    ax.set_title("센서 간 상관관계 히트맵\n피어슨 상관계수 · 전체 단계의 행 기준 · 회색: 상수 또는 유효한 쌍 부족으로 계산 불가")
+    ax.set_title("센서 간 상관관계 히트맵")
     ax.tick_params(axis="x", labelrotation=45)
     ax.tick_params(axis="y", labelrotation=0)
 
@@ -203,7 +203,7 @@ def experiment_distribution(df: pd.DataFrame, output_dir: Path) -> None:  #실�
 
     ax.set(
         title="실험별 데이터 개수",
-        xlabel="관측 행 수 내림차순 순번 (0부터 시작, 실험 ID 아님)",
+        xlabel="관측 행 수 내림차순 순번",
         ylabel="관측 행 수"
     )
 
@@ -248,7 +248,7 @@ def sensor_histograms(df: pd.DataFrame, output_dir: Path) -> None:  #센서별 �
     for ax in axes.flat[len(cols):]:
         ax.set_visible(False)
 
-    fig.suptitle("센서별 측정값 분포\n전체 단계 · 센서별 유효 관측값에서 최대 30,000행 표본 추출 (CSV 통계는 전체 행)",fontsize=16)
+    fig.suptitle("센서별 측정값 분포",fontsize=16)
     fig.tight_layout()
 
     save_plot("sensor_histograms.png", output_dir)
@@ -281,7 +281,7 @@ def sensor_boxplots(df: pd.DataFrame, output_dir: Path) -> None:  #센서별 측
     for ax in axes.flat[len(cols):]:
         ax.set_visible(False)
 
-    fig.suptitle("센서별 이상치 및 분포\n센서별 최대 30,000행 표본 · 점: 표본의 1.5 IQR 밖 관측값 · 자동 삭제하지 않음 · CSV는 전체 행 기준",fontsize=16)
+    fig.suptitle("센서별 이상치 및 분포",fontsize=16)
     fig.tight_layout()
     save_plot("sensor_boxplots.png", output_dir)
 
@@ -339,7 +339,7 @@ def category_distributions(df: pd.DataFrame,output_dir: Path) -> None:  #실험 
             ax.set_ylim(0, max(1, values.max()) * 1.18)
             ax.set_title(title)
             ax.set_ylabel(title)
-        fig.suptitle(GRAPH_TITLES[Path(filename).stem] + '\n전체 단계 · 관측 행 수와 고유 실험 수')
+        fig.suptitle(GRAPH_TITLES[Path(filename).stem])
 
         fig.tight_layout()
         save_plot(filename, output_dir)
@@ -392,7 +392,7 @@ def stage_sensor_patterns(df: pd.DataFrame,output_dir: Path) -> None:  #열폭�
         )
 
         ax.set_facecolor('#dddddd')
-        ax.set_title(GRAPH_TITLES[f"stage_sensor_{group_name}"] + "\n전체 단계 · 센서 중앙값의 표준화 점수 · 회색: 단계 간 변화 없음/계산 불가")
+        ax.set_title(GRAPH_TITLES[f"stage_sensor_{group_name}"])
         ax.set_xlabel("센서")
         ax.set_ylabel("열폭주 단계")
         ax.tick_params(axis="x", labelrotation=35)
@@ -459,15 +459,12 @@ def method_sensor_patterns(df: pd.DataFrame, output_dir: Path) -> None:  #가열
 
             ax.set_title(sensor_label(column))
             ax.set_ylabel("전체 관측 행의 중앙값")
-            if df[column].nunique() == 1:
-                ax.text(0.5, 0.7, f'상수 변수: {df[column].dropna().iloc[0]:g}',
-                        transform=ax.transAxes, ha='center')
             ax.tick_params(axis="x", labelrotation=0)
 
         for ax in axes.flat[len(columns):]:
             ax.set_visible(False)
 
-        fig.suptitle(GRAPH_TITLES[f"method_sensor_{group_name}"] + "\n전체 단계의 행을 합친 중앙값 · 실험별 동일 가중치 아님",fontsize=15)
+        fig.suptitle(GRAPH_TITLES[f"method_sensor_{group_name}"],fontsize=15)
         fig.tight_layout()
 
         save_plot(f"method_sensor_{group_name}.png",output_dir)
@@ -541,7 +538,7 @@ def stage_arrival_boxplot(df: pd.DataFrame, output_dir: Path) -> None:
         ax.axvline(boundary, color="#dedede", linewidth=0.8, zorder=0)
     ax.set_xticks(stages, [f"{stage}단계" for stage in stages])
     ax.set(xlabel="열폭주 단계", ylabel="실험 시작 후 경과 시간 (초)",
-           title="가열·과충전 단계별 최초 도달 시간 · 방식/단계별 1.5 IQR 밖 제외\n검정 마름모: 제외 후 평균 · n: 해당 단계에 남은 실험 수", xlim=(0.5, stages[-1] + 0.5))
+           title="가열·과충전 단계별 최초 도달 시간", xlim=(0.5, stages[-1] + 0.5))
     fig.tight_layout()
     save_plot("stage_arrival_1_to_4_boxplot.png", output_dir)
 

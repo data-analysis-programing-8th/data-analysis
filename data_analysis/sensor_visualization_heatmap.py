@@ -55,8 +55,7 @@ END_STAGE = 4
 BASELINE_SECONDS = 60
 BIN_COUNT = 20
 BIN_SIZE = 100 / BIN_COUNT
-NOTE = "실험 시작 0% ~ 4단계 도달 100%, 주변·열화상 온도 급상승 이후 제외"
-XLABEL = "4단계 도달 시점 대비 상대 시간 (%), 주변·열화상 온도가 먼저 급상승하면 그 시점을 100%로 봄"
+XLABEL = "분석 종료 시점 대비 상대 시간 (%)"
 
 
 def load_sensor_data(input_path: str) -> pd.DataFrame:
@@ -185,20 +184,13 @@ def plot_heatmap(data: pd.DataFrame, method: int, output_path: str) -> plt.Figur
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
     ax.set_xlabel(XLABEL, fontsize=13)
-    ax.set_title(
-        f"칸 숫자: 실제 평균값 · 색: 센서별로 20칸 평균의 최솟값 0 ~ 최댓값 1 · "
-        f"회색: 값이 일정해 정규화할 수 없음 · 실험 {method_data['exp_id'].nunique()}개의 실험별 평균을 다시 평균",
-        loc="left",
-        fontsize=12,
-        color="#555555",
-    )
 
     colorbar = fig.colorbar(mesh, ax=ax, fraction=0.02, pad=0.01)
     colorbar.set_label("센서별 정규화 값", fontsize=12)
     colorbar.outline.set_visible(False)
 
     fig.suptitle(
-        f"{info['name']} 실험의 센서별 평균 히트맵 ({NOTE})", fontsize=17
+        f"{info['name']} 실험의 센서별 평균 히트맵", fontsize=17
     )
     fig.tight_layout()
     fig.savefig(output_path, dpi=200)

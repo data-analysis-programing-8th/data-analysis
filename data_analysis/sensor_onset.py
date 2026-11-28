@@ -53,7 +53,7 @@ def save_focus_comparison(results, output_dir):
                                ("검출률 (%)", "경과 시간 (분)", "남은 시간 (분)")):
         ax.set(title=title, xlabel=unit, xlim=(0, ax.get_xlim()[1]))
         ax.grid(axis="y", visible=False)
-    fig.suptitle("가열과 과충전에서 센서값은 언제 달라졌는가?\n점은 중앙값, 가로선은 실험의 가운데 50%가 속한 범위")
+    fig.suptitle("가열과 과충전에서 센서값은 언제 달라졌는가?")
     fig.savefig(output_dir / "실험별_중점센서_비교.png", dpi=180)
     return fig
 

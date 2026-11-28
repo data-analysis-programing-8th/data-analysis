@@ -54,7 +54,6 @@ EDGE = 3
 CALM_END = 50
 MAX_GAP = 2
 WHISKER = 1.5
-NOTE = "실험 시작 0% ~ 4단계 도달 100%, 주변·열화상 온도 급상승 이후 제외"
 
 
 def load_sensor_data(input_path: str) -> pd.DataFrame:
@@ -217,7 +216,6 @@ def plot_spike_boxplot(
                 fontsize=12,
                 color="#666666",
             )
-            title = f"{label}\n평균선 미분값 z≥{z_threshold:g} 구간 없음"
             logger.info(f"{info['name']} {label}: 급변 구간이 없습니다.")
         else:
             start, end, peak = (
@@ -229,11 +227,6 @@ def plot_spike_boxplot(
             outside = count_outside(calm, spike, spike_range["z"])
             draw_box(ax, spike, 2, info["color"], rng)
             ticks.append(f"급변 구간\n{start:g}~{end:g}%")
-            direction = "상승" if spike_range["z"] > 0 else "하강"
-            title = (
-                f"{label}\n급변 {start:g}~{end:g}% (정점 {peak:g}%, {direction}) · "
-                f"안정 구간 범위 밖 {outside}/{len(spike)}개"
-            )
             logger.info(
                 f"{info['name']} {label}: 급변 구간 {start:g}~{end:g}% "
                 f"(정점 {peak:g}%, z={spike_range['z']:.0f}), "
@@ -243,21 +236,21 @@ def plot_spike_boxplot(
         ax.set_xticks([1, 2], ticks + [""] * (2 - len(ticks)))
         ax.set_xlim(0.4, 2.6)
         ax.axhline(0, color="#bbbbbb", linewidth=0.8, zorder=0)
-        ax.set_title(title, loc="left", fontsize=12)
+        ax.set_title(label, loc="left", fontsize=12)
         ax.set_ylabel(f"기울기 ({UNITS[column]} / 진행률 1%)", fontsize=11)
         ax.grid(axis="y", color="#e5e5e5", linewidth=0.6)
         ax.spines[["top", "right"]].set_visible(False)
 
-    note_ax = axes.flat[-1]
-    note_ax.axis("off")
-    note_ax.scatter([], [], s=30, color=CALM_COLOR, label="안정 구간의 실험별 기울기")
-    note_ax.scatter(
+    legend_ax = axes.flat[-1]
+    legend_ax.axis("off")
+    legend_ax.scatter([], [], s=30, color=CALM_COLOR, label="안정 구간의 실험별 기울기")
+    legend_ax.scatter(
         [], [], s=30, color=info["color"], label="급변 구간의 실험별 기울기"
     )
-    note_ax.legend(loc="center", frameon=False, fontsize=13)
+    legend_ax.legend(loc="center", frameon=False, fontsize=13)
 
     fig.suptitle(
-        f"{info['name']} 실험의 안정 구간 대비 급변 구간 기울기 ({NOTE})", fontsize=17
+        f"{info['name']} 실험의 안정 구간 대비 급변 구간 기울기", fontsize=17
     )
     fig.tight_layout()
     fig.savefig(output_path, dpi=200)
