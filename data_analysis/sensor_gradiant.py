@@ -23,6 +23,11 @@ SENSORS = {
     "meas_co": "일산화탄소 CO (ppm)",
     "meas_co2": "이산화탄소 CO2 (ppm)",
 }
+OVERCHARGE_SENSORS = {
+    **{column: label for column, label in SENSORS.items() if column != "thermal_t"},
+    "meas_n2o": "아산화질소 N2O (ppm)",
+    "meas_no2": "이산화질소 NO2 (ppm)",
+}
 UNITS = {
     "meas_v": "V",
     "meas_t1": "℃",
@@ -31,6 +36,8 @@ UNITS = {
     "thermal_t": "℃",
     "meas_co": "ppm",
     "meas_co2": "ppm",
+    "meas_n2o": "ppm",
+    "meas_no2": "ppm",
 }
 METHODS = {
     1: {
@@ -93,9 +100,12 @@ def add_progress_axis(
     return result
 
 
-def experiment_bins(data: pd.DataFrame) -> pd.DataFrame:
+def experiment_bins(
+    data: pd.DataFrame, sensor_columns: list[str] | None = None
+) -> pd.DataFrame:
     time_bin = ((data["time_axis"] // BIN_SIZE) * BIN_SIZE).rename("time_bin")
-    return data.groupby([time_bin, "exp_id"])[list(SENSORS)].mean()
+    columns = list(SENSORS) if sensor_columns is None else sensor_columns
+    return data.groupby([time_bin, "exp_id"])[columns].mean()
 
 
 def sensor_mean(per_experiment: pd.DataFrame, min_experiments: int) -> pd.DataFrame:
@@ -190,16 +200,23 @@ def plot_spike_boxplot(
     smooth: int,
     min_experiments: int,
     output_path: str,
+    *,
+    title: str | None = None,
+    note: str | None = None,
+    sensors: dict[str, str] | None = None,
 ) -> plt.Figure:
     info = METHODS[method]
-    per_experiment = experiment_bins(data[data["tr_method"] == method])
+    if sensors is None:
+        sensors = OVERCHARGE_SENSORS if method == 2 else SENSORS
+    per_experiment = experiment_bins(data[data["tr_method"] == method], list(sensors))
     mean_gradient = smooth_gradient(
         sensor_mean(per_experiment, min_experiments), smooth
     )
     rng = np.random.default_rng(42)
 
-    fig, axes = plt.subplots(2, 4, figsize=(22, 10))
-    for ax, (column, label) in zip(axes.flat, SENSORS.items()):
+    row_count = max(2, (len(sensors) + 3) // 4)
+    fig, axes = plt.subplots(row_count, 4, figsize=(22, row_count * 5), squeeze=False)
+    for ax, (column, label) in zip(axes.flat, sensors.items()):
         exp_gradient = smooth_gradient(per_experiment[column].unstack("exp_id"), smooth)
         calm = calm_part(exp_gradient).mean().dropna()
         spike_range = find_spike(robust_z(mean_gradient[column]), z_threshold)
@@ -237,22 +254,31 @@ def plot_spike_boxplot(
         ax.set_xlim(0.4, 2.6)
         ax.axhline(0, color="#bbbbbb", linewidth=0.8, zorder=0)
         ax.set_title(label, loc="left", fontsize=12)
-        ax.set_ylabel(f"기울기 ({UNITS[column]} / 진행률 1%)", fontsize=11)
+        ax.set_ylabel(f"기울기 ({UNITS.get(column, 'ppm')} / 진행률 1%)", fontsize=11)
         ax.grid(axis="y", color="#e5e5e5", linewidth=0.6)
         ax.spines[["top", "right"]].set_visible(False)
 
     legend_ax = axes.flat[-1]
-    legend_ax.axis("off")
     legend_ax.scatter([], [], s=30, color=CALM_COLOR, label="안정 구간의 실험별 기울기")
     legend_ax.scatter(
         [], [], s=30, color=info["color"], label="급변 구간의 실험별 기울기"
     )
-    legend_ax.legend(loc="center", frameon=False, fontsize=13)
+    legend_in_footer = len(sensors) == axes.size
+    if legend_in_footer:
+        handles, labels = legend_ax.get_legend_handles_labels()
+        fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=13)
+    else:
+        for ax in list(axes.flat)[len(sensors):-1]:
+            ax.axis("off")
+        legend_ax.axis("off")
+        legend_ax.legend(loc="center", frameon=False, fontsize=13)
 
     fig.suptitle(
-        f"{info['name']} 실험의 안정 구간 대비 급변 구간 기울기", fontsize=17
+        title or f"{info['name']} 실험의 안정 구간 대비 급변 구간 기울기", fontsize=16 if title else 17
     )
-    fig.tight_layout()
+    if note:
+        fig.supxlabel(note, fontsize=12)
+    fig.tight_layout(rect=(0, 0.06, 1, 1) if legend_in_footer else (0, 0, 1, 1))
     fig.savefig(output_path, dpi=200)
     logger.info(f"{info['name']} 실험 boxplot을 저장했습니다: {output_path}")
     return fig
@@ -260,7 +286,8 @@ def plot_spike_boxplot(
 
 def parse_args() -> argparse.Namespace:
     arg_parser = argparse.ArgumentParser(
-        description="의미 있는 7종 센서(전압, 배터리 온도 1·2, 압력, 열화상 온도, CO, CO2)의 실험 평균선을 미분해 급변 구간을 찾고, "
+        description="가열 7종 센서(전압, 배터리 온도 1·2, 압력, 열화상 온도, CO, CO2), "
+        "과충전 8종 센서(전압, 배터리 온도 1·2, 압력, CO, CO2, N2O, NO2)의 실험 평균선을 미분해 급변 구간을 찾고, "
         "안정 구간과 급변 구간의 실험별 기울기를 boxplot으로 비교하는 스크립트입니다. "
         "가로축은 data_analysis.py의 progress _no_ambient 버전과 같으며, 가열/과충전별로 2장을 저장합니다."
     )

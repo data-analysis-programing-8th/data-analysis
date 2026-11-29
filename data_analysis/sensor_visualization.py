@@ -165,6 +165,8 @@ def plot_sensors(
     xlabel: str,
     min_experiments: int,
     output_path: str,
+    *,
+    title: str | None = None,
 ) -> plt.Figure:
     info = METHODS[method]
     bin_size = ALIGNS[align]["bin_size"]
@@ -210,7 +212,7 @@ def plot_sensors(
     legend_ax.axis("off")
     axes[-2, -1].tick_params(labelbottom=True)
 
-    fig.suptitle(f"{info['name']} 실험의 센서 데이터와 평균", fontsize=18)
+    fig.suptitle(title or f"{info['name']} 실험의 센서 데이터와 평균", fontsize=16 if title else 18)
     fig.supxlabel(xlabel, fontsize=14)
     fig.tight_layout()
     fig.savefig(output_path, dpi=200)
